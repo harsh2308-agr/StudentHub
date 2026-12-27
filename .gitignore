@@ -39,3 +39,8 @@ build/
 
 # Generated Spring Boot files
 BOOT-INF/
+# Local database backups
+backups/
+
+# Local Docker Compose overrides
+compose.override.yaml
