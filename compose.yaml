@@ -48,4 +48,4 @@ services:
     depends_on:
       - mysql
 volumes:
-    student-mysql-data
+  student-mysql-data:
