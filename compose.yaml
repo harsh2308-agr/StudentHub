@@ -1,0 +1,48 @@
+name: student-project
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: student-app:v2
+    restart: unless-stopped
+    ports:
+      - "8082:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/studentdb
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    ports:
+      - "3308:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: studentdb
+    volumes:
+      - student-mysql-data:/var/lib/mysql
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+  phpmyadmin:
+    image: phpmyadmin:latest
+    profiles:
+      - debug
+    ports:
+      - "8085:80"
+    environment:
+      PMA_HOST: mysql
+    depends_on:
+      - mysql
+volumes:
+    student-mysql-data:
